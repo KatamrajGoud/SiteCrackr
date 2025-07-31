@@ -1,0 +1,73 @@
+Build a powerful, zero-cost Micro SaaS web app called SiteCrackr for website quality assurance with these core features:
+
+Free Tool with AI-Enhanced Advanced Testing
+
+Allow users to input a website URL and click a Test Run button.
+
+Automatically run tests including broken link detection, page load speed, accessibility audits (using Lighthouse API or open-source tools), and integrate AI (e.g., OpenAI) to provide smart, actionable suggestions for fixing detected issues.
+
+Run these tests asynchronously in serverless functions or API routes for scalability.
+
+User Authentication with Signup and Logout
+
+Implement simple user registration and login/logout flows with session management.
+
+Use lightweight libraries or services compatible with Replit development and deploy easily on Railway, Vercel, or Render.
+
+Bug Reporting and Detailed Reporting UI
+
+After tests complete, allow users to view a detailed bug report summarizing found issues with explanations.
+
+Provide UI to enable users to write and save detailed bug reports or notes for each identified bug.
+
+Zero Cost to Build & Deploy
+
+Develop the app fully on Replit using free tier resources for development.
+
+Deploy on cloud platforms supporting free tiers like Railway, Vercel, or Render to keep costs minimal or zero.
+
+Use free-tier or open-source APIs and tools wherever possible (e.g., open-source Lighthouse, free-tier AI APIs).
+
+User Workflow
+
+User enters the URL → clicks "Test Run" → serverless backend runs tests → frontend displays the summarized and detailed test & bug reports → user can export or save reports.
+
+Modern Responsive UI
+
+Build frontend with React or Next.js for a clean, intuitive and mobile-friendly interface.
+
+Additional Notes
+
+Plan to start fully free to attract users, later introduce subscriptions or pay-per-test for premium AI features or extended testing capabilities.
+
+Add environment variable and config management for clean Replit to Railway/Vercel/Render deployment.
+
+Ensure all npm dependencies and Passport or custom auth strategies are correctly set up to avoid deployment auth errors.
+
+Consider PDF export functionality for reports in future versio 
+📌 Step-by-Step Execution Plan (Zero $ Spent)
+1. MVP Core Features
+Feature	Tech Used	Cost
+URL Input + Test Run	Next.js API Routes	Free
+Broken Link Checker	broken-link-checker npm	Free
+Lighthouse Audit	lighthouse (Open-Source)	Free
+AI Suggestions	OpenAI API (Free Tier) / Ollama (Self-Hosted)	Free
+User Auth	Next-Auth (Email/GitHub)	Free
+Report UI	React + PDF export (react-pdf)	Free
+Hosting	Vercel (Frontend + Serverless)	Free
+Database	Railway (PostgreSQL Free Tier)	Free
+2. Build & Deploy for $0
+Develop on Replit (Free cloud IDE)
+
+Host on Vercel (Next.js = Free)
+
+DB on Railway (PostgreSQL = Free)
+
+Auth via Next-Auth (No Firebase costs)
+
+3. Monetization Later
+Pro Plan ($10/month) → Priority AI Fixes, Scheduled Scans
+
+Agency Plan ($50/month) → Team Reports, White Labeling
+
+One-Time PDF Export ($2/report)
