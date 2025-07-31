@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated } from "./githubAuth";
 import { insertWebsiteTestSchema, insertBugReportSchema } from "@shared/schema";
 import { analyzeWebsite } from "./services/websiteAnalyzer";
 import { generateAISuggestions } from "./services/aiAnalyzer";
@@ -14,9 +14,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
+      res.json(req.user);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
@@ -26,7 +24,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Website test routes
   app.post('/api/tests', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const testData = insertWebsiteTestSchema.parse({
         ...req.body,
         userId,
@@ -48,7 +46,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/tests/:id', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const testId = req.params.id;
       
       const test = await storage.getWebsiteTestWithIssues(testId);
@@ -65,7 +63,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/tests', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const limit = parseInt(req.query.limit as string) || 10;
       
       const tests = await storage.getUserWebsiteTests(userId, limit);
@@ -98,7 +96,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Bug report routes
   app.post('/api/bug-reports', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const reportData = insertBugReportSchema.parse({
         ...req.body,
         userId,
@@ -114,7 +112,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/bug-reports', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const reports = await storage.getUserBugReports(userId);
       res.json(reports);
     } catch (error) {
@@ -126,7 +124,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Statistics route
   app.get('/api/stats', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const stats = await storage.getUserTestStats(userId);
       res.json(stats);
     } catch (error) {

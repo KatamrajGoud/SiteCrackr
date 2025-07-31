@@ -13,7 +13,7 @@ export default function Landing() {
               <Shield className="text-primary text-2xl mr-3" />
               <h1 className="text-xl font-bold text-gray-900">SiteCrackr</h1>
             </div>
-            <Button onClick={() => window.location.href = '/api/login'}>
+            <Button onClick={() => window.location.href = '/api/auth/signin/github'}>
               Get Started
             </Button>
           </div>
@@ -33,7 +33,7 @@ export default function Landing() {
           <div className="mt-5 max-w-md mx-auto sm:flex sm:justify-center md:mt-8">
             <Button 
               size="lg" 
-              onClick={() => window.location.href = '/api/login'}
+              onClick={() => window.location.href = '/api/auth/signin/github'}
               className="w-full sm:w-auto"
             >
               Start Testing for Free
@@ -86,7 +86,7 @@ export default function Landing() {
           </p>
           <Button 
             size="lg" 
-            onClick={() => window.location.href = '/api/login'}
+            onClick={() => window.location.href = '/api/auth/signin/github'}
           >
             Get Started Now
           </Button>

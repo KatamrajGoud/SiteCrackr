@@ -88,14 +88,14 @@ export default function Header() {
                     Support
                   </DropdownMenuItem>
                   <DropdownMenuItem 
-                    onClick={() => window.location.href = '/api/logout'}
+                    onClick={() => window.location.href = '/api/auth/signout'}
                     className="text-red-600"
                   >
                     Sign Out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            ) as React.ReactNode}
+            )}
           </div>
         </div>
       </div>

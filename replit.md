@@ -35,9 +35,10 @@ Preferred communication style: Simple, everyday language.
 ## Key Components
 
 ### Authentication System
-- **Strategy**: OpenID Connect with Replit as identity provider
+- **Strategy**: GitHub OAuth with passport-github2 strategy (migrated from Replit OIDC)
 - **Session Management**: PostgreSQL-backed sessions with configurable TTL
 - **Security**: HTTP-only cookies with secure flags in production
+- **Production Ready**: Environment variables for GITHUB_ID, GITHUB_SECRET, NEXTAUTH_URL
 
 ### Website Analysis Engine
 - **Test Types**: Basic, comprehensive, and accessibility-focused testing
@@ -58,7 +59,7 @@ Preferred communication style: Simple, everyday language.
 
 ## Data Flow
 
-1. **User Authentication**: Replit OIDC flow → Session creation → Database user record
+1. **User Authentication**: GitHub OAuth flow → Session creation → Database user record
 2. **Test Initiation**: URL input → Test configuration → Database test record
 3. **Analysis Pipeline**: Async website analysis → Issue detection → AI enhancement
 4. **Result Storage**: Test results → Individual issues → Database persistence
@@ -69,7 +70,7 @@ Preferred communication style: Simple, everyday language.
 ### Core Services
 - **Neon Database**: PostgreSQL hosting with connection pooling
 - **OpenAI API**: GPT-4o for AI-powered analysis and suggestions
-- **Replit OIDC**: Authentication provider for user management
+- **GitHub OAuth**: Authentication provider for production deployment
 
 ### Development Tools
 - **Vite**: Fast development server and build tool
