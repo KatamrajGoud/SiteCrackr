@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SiteCrackr - Website Quality Assurance Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                        'mono': ['Fira Code', 'monospace']
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <!-- @COMPONENT: Header [navigation, user profile, auth status] -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i class="fas fa-shield-alt text-primary-600 text-2xl mr-3"></i>
+                        <h1 class="text-xl font-bold text-gray-900">SiteCrackr</h1>
+                    </div>
+                    <nav class="hidden md:ml-8 md:flex md:space-x-8">
+                        <a href="#" class="text-primary-600 border-b-2 border-primary-600 px-1 pt-1 pb-4 text-sm font-medium">Dashboard</a>
+                        <a href="#" class="text-gray-500 hover:text-gray-700 px-1 pt-1 pb-4 text-sm font-medium">Reports</a>
+                        <a href="#" class="text-gray-500 hover:text-gray-700 px-1 pt-1 pb-4 text-sm font-medium">History</a>
+                    </nav>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                        <i class="fas fa-crown mr-2"></i>Upgrade to Pro
+                    </button>
+                    
+                    <!-- @COMPONENT: UserProfile [avatar, dropdown menu] -->
+                    <div class="relative">
+                        <button class="flex items-center space-x-3 text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2" data-event="click:toggleUserMenu">
+                            <img class="h-8 w-8 rounded-full object-cover" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" alt="User avatar" data-mock="true">
+                            <span class="text-gray-700 font-medium" data-bind="user.name">John Smith</span>
+                            <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
+                        </button>
+                        <!-- Dropdown menu would be implemented here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- @COMPONENT: TestRunner [URL input, test configuration, execution] -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Website Quality Test</h2>
+                    <p class="text-gray-600 mt-1">Enter a URL to analyze and get comprehensive quality insights</p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        <i class="fas fa-circle text-green-400 mr-1 text-xs"></i>
+                        <span data-bind="testRunner.status">Online</span>
+                    </span>
+                </div>
+            </div>
+
+            <form class="space-y-4" data-event="submit:handleTestSubmission">
+                <div class="flex flex-col lg:flex-row lg:space-x-4 space-y-4 lg:space-y-0">
+                    <div class="flex-1">
+                        <label for="website-url" class="block text-sm font-medium text-gray-700 mb-2">Website URL</label>
+                        <div class="relative">
+                            <input type="url" id="website-url" name="url" placeholder="https://example.com" 
+                                class="block w-full px-4 py-3 font-mono text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                data-bind="testRunner.url" data-mock="true">
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <i class="fas fa-globe text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:w-48">
+                        <label for="test-type" class="block text-sm font-medium text-gray-700 mb-2">Test Scope</label>
+                        <select id="test-type" name="testType" 
+                            class="block w-full px-4 py-3 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                            data-bind="testRunner.testType">
+                            <option value="basic">Basic Scan</option>
+                            <option value="comprehensive">Comprehensive</option>
+                            <option value="accessibility">Accessibility Focus</option>
+                        </select>
+                    </div>
+                    
+                    <div class="lg:w-auto">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">&nbsp;</label>
+                        <button type="submit" 
+                            class="w-full lg:w-auto bg-primary-600 hover:bg-primary-700 text-white px-8 py-3 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                            data-implementation="Should validate URL and initiate test execution">
+                            <i class="fas fa-play mr-2"></i>Start Test
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Test Options -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-gray-100">
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" checked class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                        <span class="text-sm text-gray-700">Broken Links</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" checked class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                        <span class="text-sm text-gray-700">Performance</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" checked class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                        <span class="text-sm text-gray-700">Accessibility</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input type="checkbox" checked class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                        <span class="text-sm text-gray-700">AI Analysis</span>
+                    </label>
+                </div>
+            </form>
+        </div>
+        <!-- @END_COMPONENT: TestRunner -->
+
+        <!-- @COMPONENT: TestProgress [loading states, progress indicators] -->
+        <!-- @STATE: isTestRunning:boolean = false, testProgress:number = 0 -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8" style="display: none;" data-show-when="isTestRunning">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Running Quality Analysis</h3>
+                <span class="text-sm text-gray-500" data-bind="testProgress.timeElapsed">2:34</span>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-700">Overall Progress</span>
+                    <span class="text-sm text-gray-500" data-bind="testProgress.percentage">65%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="bg-primary-600 h-2 rounded-full transition-all duration-300" style="width: 65%" data-bind="testProgress.percentage"></div>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-check-circle text-green-500"></i>
+                        <span class="text-sm text-gray-700">Broken Links</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-spinner fa-spin text-primary-600"></i>
+                        <span class="text-sm text-gray-700">Performance</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-clock text-gray-400"></i>
+                        <span class="text-sm text-gray-400">Accessibility</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-clock text-gray-400"></i>
+                        <span class="text-sm text-gray-400">AI Analysis</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: TestProgress -->
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+            
+            <!-- @COMPONENT: TestResults [overview, metrics, status indicators] -->
+            <div class="xl:col-span-2 space-y-6">
+                
+                <!-- Results Overview -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-gray-900">Test Results</h3>
+                        <div class="flex items-center space-x-2">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                <i class="fas fa-check-circle mr-1"></i>
+                                Completed
+                            </span>
+                            <span class="text-sm text-gray-500" data-bind="testResults.completedAt">2 minutes ago</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div class="text-center p-4 bg-gray-50 rounded-lg">
+                            <div class="text-2xl font-bold text-green-600" data-bind="testResults.overallScore">85</div>
+                            <div class="text-sm text-gray-600">Overall Score</div>
+                        </div>
+                        <div class="text-center p-4 bg-gray-50 rounded-lg">
+                            <div class="text-2xl font-bold text-red-600" data-bind="testResults.issuesFound">12</div>
+                            <div class="text-sm text-gray-600">Issues Found</div>
+                        </div>
+                        <div class="text-center p-4 bg-gray-50 rounded-lg">
+                            <div class="text-2xl font-bold text-amber-600" data-bind="testResults.loadTime">2.1s</div>
+                            <div class="text-sm text-gray-600">Load Time</div>
+                        </div>
+                        <div class="text-center p-4 bg-gray-50 rounded-lg">
+                            <div class="text-2xl font-bold text-blue-600" data-bind="testResults.pagesScanned">24</div>
+                            <div class="text-sm text-gray-600">Pages Scanned</div>
+                        </div>
+                    </div>
+
+                    <!-- Test Categories -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-link text-gray-600"></i>
+                                <div>
+                                    <h4 class="font-medium text-gray-900">Broken Links</h4>
+                                    <p class="text-sm text-gray-600">3 broken links detected</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                    3 Issues
+                                </span>
+                                <button class="text-primary-600 hover:text-primary-700 text-sm font-medium" data-event="click:expandBrokenLinks">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-tachometer-alt text-gray-600"></i>
+                                <div>
+                                    <h4 class="font-medium text-gray-900">Performance</h4>
+                                    <p class="text-sm text-gray-600">Above average load times</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                                    5 Issues
+                                </span>
+                                <button class="text-primary-600 hover:text-primary-700 text-sm font-medium" data-event="click:expandPerformance">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-universal-access text-gray-600"></i>
+                                <div>
+                                    <h4 class="font-medium text-gray-900">Accessibility</h4>
+                                    <p class="text-sm text-gray-600">Good compliance with minor issues</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                    4 Issues
+                                </span>
+                                <button class="text-primary-600 hover:text-primary-700 text-sm font-medium" data-event="click:expandAccessibility">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- @COMPONENT: DetailedIssues [expandable issue list with AI suggestions] -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-gray-900">Detailed Issues</h3>
+                        <button class="text-primary-600 hover:text-primary-700 text-sm font-medium flex items-center" data-event="click:exportReport">
+                            <i class="fas fa-download mr-2"></i>Export Report
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- @MAP: issues.map(issue => ( -->
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                            Critical
+                                        </span>
+                                        <h4 class="font-medium text-gray-900" data-bind="issue.title">Broken external link detected</h4>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mb-3" data-bind="issue.description">
+                                        Link to https://example.com/old-page returns 404 error
+                                    </p>
+                                    <div class="text-xs text-gray-500 font-mono bg-gray-50 p-2 rounded" data-bind="issue.location">
+                                        Found on: /contact-us (line 47)
+                                    </div>
+                                </div>
+                                <button class="ml-4 text-primary-600 hover:text-primary-700" data-event="click:expandIssue">
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- AI Suggestion (expandable) -->
+                            <div class="mt-4 p-4 bg-blue-50 border-l-4 border-blue-400 rounded-r-lg" style="display: none;" data-show-when="issue.expanded">
+                                <div class="flex items-start space-x-2">
+                                    <i class="fas fa-robot text-blue-500 mt-0.5"></i>
+                                    <div>
+                                        <h5 class="font-medium text-blue-900 mb-2">AI Suggestion</h5>
+                                        <p class="text-sm text-blue-800" data-bind="issue.aiSuggestion" data-mock="true">
+                                            Update the link to point to the correct URL or remove it if the resource is no longer available. 
+                                            Consider implementing a redirect from the old URL to maintain SEO value.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                                            Warning
+                                        </span>
+                                        <h4 class="font-medium text-gray-900" data-mock="true">Large image files affecting load time</h4>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mb-3" data-mock="true">
+                                        Multiple unoptimized images detected (total: 2.4MB)
+                                    </p>
+                                    <div class="text-xs text-gray-500 font-mono bg-gray-50 p-2 rounded" data-mock="true">
+                                        Found on: /gallery, /home
+                                    </div>
+                                </div>
+                                <button class="ml-4 text-primary-600 hover:text-primary-700">
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                            Accessibility
+                                        </span>
+                                        <h4 class="font-medium text-gray-900" data-mock="true">Missing alt text on images</h4>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mb-3" data-mock="true">
+                                        4 images lack descriptive alt text for screen readers
+                                    </p>
+                                    <div class="text-xs text-gray-500 font-mono bg-gray-50 p-2 rounded" data-mock="true">
+                                        Found on: /about, /services
+                                    </div>
+                                </div>
+                                <button class="ml-4 text-primary-600 hover:text-primary-700">
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 text-center">
+                        <button class="text-primary-600 hover:text-primary-700 text-sm font-medium" data-event="click:loadMoreIssues">
+                            Load more issues (9 remaining)
+                        </button>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: DetailedIssues -->
+
+            </div>
+
+            <!-- @COMPONENT: Sidebar [quick actions, recent tests, AI insights] -->
+            <div class="space-y-6">
+                
+                <!-- Quick Actions -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                    <div class="space-y-3">
+                        <button class="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors flex items-center space-x-3" data-event="click:scheduleRetest">
+                            <i class="fas fa-clock text-gray-600"></i>
+                            <span class="text-sm font-medium text-gray-700">Schedule Re-test</span>
+                        </button>
+                        <button class="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors flex items-center space-x-3" data-event="click:saveReport">
+                            <i class="fas fa-bookmark text-gray-600"></i>
+                            <span class="text-sm font-medium text-gray-700">Save Report</span>
+                        </button>
+                        <button class="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors flex items-center space-x-3" data-event="click:shareReport">
+                            <i class="fas fa-share text-gray-600"></i>
+                            <span class="text-sm font-medium text-gray-700">Share Report</span>
+                        </button>
+                        <button class="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors flex items-center space-x-3" data-event="click:exportPDF">
+                            <i class="fas fa-file-pdf text-gray-600"></i>
+                            <span class="text-sm font-medium text-gray-700">Export PDF</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI Insights -->
+                <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-200 p-6">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-robot text-blue-600"></i>
+                        <h3 class="text-lg font-semibold text-gray-900">AI Insights</h3>
+                    </div>
+                    <div class="space-y-3 text-sm text-gray-700" data-mock="true">
+                        <p class="leading-relaxed">
+                            <strong>Priority Fix:</strong> Address the 3 broken links first as they directly impact user experience and SEO rankings.
+                        </p>
+                        <p class="leading-relaxed">
+                            <strong>Performance Tip:</strong> Implementing image optimization could improve load times by approximately 40%.
+                        </p>
+                        <p class="leading-relaxed">
+                            <strong>Accessibility:</strong> Adding alt text to images will significantly improve accessibility compliance.
+                        </p>
+                    </div>
+                    <button class="mt-4 text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center" data-event="click:getDetailedAIAnalysis">
+                        Get detailed analysis <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Recent Tests -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Tests</h3>
+                    <div class="space-y-3">
+                        <!-- @MAP: recentTests.map(test => ( -->
+                        <div class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                            <div>
+                                <p class="font-mono text-sm text-gray-900" data-bind="test.url" data-mock="true">example.com</p>
+                                <p class="text-xs text-gray-500" data-bind="test.date" data-mock="true">2 hours ago</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm font-medium text-green-600" data-bind="test.score" data-mock="true">85</span>
+                                <button class="text-primary-600 hover:text-primary-700 text-xs" data-event="click:viewTest">
+                                    View
+                                </button>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                        
+                        <div class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                            <div>
+                                <p class="font-mono text-sm text-gray-900" data-mock="true">mystore.com</p>
+                                <p class="text-xs text-gray-500" data-mock="true">Yesterday</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm font-medium text-amber-600" data-mock="true">72</span>
+                                <button class="text-primary-600 hover:text-primary-700 text-xs">View</button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                            <div>
+                                <p class="font-mono text-sm text-gray-900" data-mock="true">blog.company.com</p>
+                                <p class="text-xs text-gray-500" data-mock="true">3 days ago</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm font-medium text-green-600" data-mock="true">91</span>
+                                <button class="text-primary-600 hover:text-primary-700 text-xs">View</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="mt-4 w-full text-center text-primary-600 hover:text-primary-700 text-sm font-medium" data-event="click:viewAllTests">
+                        View all tests
+                    </button>
+                </div>
+
+                <!-- Usage Stats -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">This Month</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">Tests Run</span>
+                            <span class="text-sm font-medium text-gray-900" data-bind="usage.testsRun" data-mock="true">24 / 50</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-primary-600 h-2 rounded-full" style="width: 48%"></div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">AI Suggestions</span>
+                            <span class="text-sm font-medium text-gray-900" data-bind="usage.aiSuggestions" data-mock="true">156</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">Issues Fixed</span>
+                            <span class="text-sm font-medium text-gray-900" data-bind="usage.issuesFixed" data-mock="true">89</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- @END_COMPONENT: Sidebar -->
+
+        </div>
+
+    </main>
+
+    <!-- @COMPONENT: BugReportModal [detailed issue tracking, notes, status] -->
+    <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" style="display: none;" data-show-when="bugReportModal.isOpen">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">Bug Report Details</h3>
+                    <button class="text-gray-400 hover:text-gray-600" data-event="click:closeBugReportModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <form class="space-y-4" data-event="submit:saveBugReport">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Issue Summary</label>
+                        <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500" 
+                            placeholder="Brief description of the issue" data-bind="bugReport.summary" data-mock="true">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Detailed Description</label>
+                        <textarea rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500" 
+                            placeholder="Provide detailed information about the issue, steps to reproduce, and expected behavior"
+                            data-bind="bugReport.description" data-mock="true"></textarea>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500" data-bind="bugReport.priority">
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500" data-bind="bugReport.category">
+                                <option value="broken-link">Broken Link</option>
+                                <option value="performance">Performance</option>
+                                <option value="accessibility">Accessibility</option>
+                                <option value="seo">SEO</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50" 
+                            data-event="click:closeBugReportModal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-primary-600 border border-transparent rounded-md hover:bg-primary-700">
+                            Save Bug Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: BugReportModal -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        (function() {
+            // Simulated interaction handlers - replace with actual React component logic
+            
+            // Mock test execution
+            function simulateTestExecution() {
+                // This would trigger actual serverless function calls
+                console.log('Test execution started');
+            }
+            
+            // Mock issue expansion
+            function toggleIssueExpansion(issueId) {
+                // This would update component state to show/hide AI suggestions
+                console.log('Toggling issue:', issueId);
+            }
+            
+            // Mock report export
+            function exportReport(format) {
+                // This would generate and download the report
+                console.log('Exporting report as:', format);
+            }
+            
+            // Initialize mock interactions
+            document.addEventListener('DOMContentLoaded', function() {
+                // Add event listeners for demonstration
+                // In React, these would be proper event handlers
+            });
+        })();
+    </script>
+
+</body>
+</html>
