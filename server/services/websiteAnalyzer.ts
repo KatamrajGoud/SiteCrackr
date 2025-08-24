@@ -1,5 +1,5 @@
 import { storage } from "../storage";
-import { generateAISuggestions } from "./aiAnalyzer";
+import { generateAISuggestions, generateIssueSpecificSuggestion } from "./aiAnalyzer";
 import * as https from 'https';
 import * as http from 'http';
 import { URL } from 'url';
@@ -20,12 +20,10 @@ interface AnalysisResult {
 
 export async function analyzeWebsite(testId: string, url: string, testType: string): Promise<void> {
   try {
-    // Update test status to running
     await storage.updateWebsiteTest(testId, { status: 'running' });
 
     const results = await performAnalysis(url, testType);
-    
-    // Update test with results
+
     await storage.updateWebsiteTest(testId, {
       status: 'completed',
       overallScore: results.overallScore,
@@ -35,7 +33,6 @@ export async function analyzeWebsite(testId: string, url: string, testType: stri
       completedAt: new Date(),
     });
 
-    // Create issues
     for (const issue of results.issues) {
       const createdIssue = await storage.createTestIssue({
         testId,
@@ -46,16 +43,20 @@ export async function analyzeWebsite(testId: string, url: string, testType: stri
         location: issue.location,
       });
 
-      // Generate AI suggestion for each issue
+      // Generate AI suggestion for this issue using the correct function!
       try {
-        const aiSuggestion = await generateAISuggestions({
-          issues: [createdIssue],
-          url,
-        } as any);
-        
+        const aiSuggestion = await generateIssueSpecificSuggestion(
+          {
+            title: createdIssue.title,
+            description: createdIssue.description,
+            category: createdIssue.category,
+            severity: createdIssue.severity,
+          },
+          url
+        );
         if (aiSuggestion) {
           await storage.updateTestIssue(createdIssue.id, {
-            aiSuggestion: aiSuggestion.substring(0, 1000), // Limit length
+            aiSuggestion: aiSuggestion.substring(0, 1000),
           });
         }
       } catch (error) {
@@ -65,7 +66,7 @@ export async function analyzeWebsite(testId: string, url: string, testType: stri
 
   } catch (error) {
     console.error(`Analysis failed for test ${testId}:`, error);
-    await storage.updateWebsiteTest(testId, { 
+    await storage.updateWebsiteTest(testId, {
       status: 'failed',
       completedAt: new Date(),
     });
@@ -272,17 +273,15 @@ async function checkBrokenLinks(content: string, baseUrl: URL): Promise<Array<{
     location: string;
   }> = [];
   const linkMatches = content.match(/href=["']([^"']+)["']/gi);
-  
+
   if (!linkMatches) return issues;
 
-  // Limit to first 10 links to avoid overwhelming the analysis
   const linksToCheck = linkMatches.slice(0, 10);
-  
+
   for (const linkMatch of linksToCheck) {
     const href = linkMatch.replace(/href=["']([^"']+)["']/i, '$1');
-    
-    // Skip relative links, mailto, tel, and javascript links
-    if (href.startsWith('#') || href.startsWith('mailto:') || 
+
+    if (href.startsWith('#') || href.startsWith('mailto:') ||
         href.startsWith('tel:') || href.startsWith('javascript:') ||
         href.startsWith('/')) {
       continue;
@@ -291,7 +290,7 @@ async function checkBrokenLinks(content: string, baseUrl: URL): Promise<Array<{
     try {
       const fullUrl = href.startsWith('http') ? href : new URL(href, baseUrl).toString();
       const { accessible } = await checkUrlAccessibility(fullUrl);
-      
+
       if (!accessible) {
         issues.push({
           category: 'broken-link',
@@ -302,7 +301,6 @@ async function checkBrokenLinks(content: string, baseUrl: URL): Promise<Array<{
         });
       }
     } catch (error) {
-      // Skip invalid URLs
       continue;
     }
   }
@@ -312,7 +310,7 @@ async function checkBrokenLinks(content: string, baseUrl: URL): Promise<Array<{
 
 function calculateOverallScore(issues: Array<{ severity: string }>): number {
   let score = 100;
-  
+
   for (const issue of issues) {
     switch (issue.severity) {
       case 'critical':
