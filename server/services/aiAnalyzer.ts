@@ -1,9 +1,9 @@
 import OpenAI from "openai";
 import type { WebsiteTestWithIssues } from "@shared/schema";
 
-// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ 
-  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || ""
+// Ensure the newest OpenAI model is "gpt-4o", released May 13, 2024.
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || "",
 });
 
 export async function generateAISuggestions(test: WebsiteTestWithIssues): Promise<string> {
@@ -31,7 +31,18 @@ export async function generateAISuggestions(test: WebsiteTestWithIssues): Promis
       max_tokens: 1000,
     });
 
-    const result = JSON.parse(response.choices[0].message.content || "{}");
+    const content = response?.choices?.[0]?.message?.content;
+    if (!content) {
+      return "AI analysis unavailable: Unexpected response format";
+    }
+
+    let result: any = {};
+    try {
+      result = JSON.parse(content);
+    } catch (error) {
+      return "AI analysis unavailable: Failed to parse AI response";
+    }
+
     return formatAIResponse(result);
 
   } catch (error) {
@@ -41,7 +52,7 @@ export async function generateAISuggestions(test: WebsiteTestWithIssues): Promis
 }
 
 function createAnalysisPrompt(test: WebsiteTestWithIssues): string {
-  const issuesSummary = test.issues.map(issue => 
+  const issuesSummary = test.issues.map(issue =>
     `- ${issue.severity.toUpperCase()}: ${issue.title} (${issue.category})`
   ).join('\n');
 
@@ -72,23 +83,23 @@ Keep recommendations specific, actionable, and professional. Focus on impact and
 function formatAIResponse(result: any): string {
   try {
     const sections = [];
-    
+
     if (result.priority_fix) {
       sections.push(`**Priority Fix:** ${result.priority_fix}`);
     }
-    
+
     if (result.performance_tip) {
       sections.push(`**Performance Tip:** ${result.performance_tip}`);
     }
-    
+
     if (result.accessibility_note) {
       sections.push(`**Accessibility:** ${result.accessibility_note}`);
     }
-    
+
     if (result.seo_suggestion) {
       sections.push(`**SEO Suggestion:** ${result.seo_suggestion}`);
     }
-    
+
     if (result.overall_assessment) {
       sections.push(`**Overall Assessment:** ${result.overall_assessment}`);
     }
@@ -131,7 +142,11 @@ Provide a specific, actionable solution to fix this issue. Include code examples
       max_tokens: 300,
     });
 
-    return response.choices[0].message.content || "Unable to generate suggestion";
+    const content = response?.choices?.[0]?.message?.content;
+    if (!content) {
+      return "Unable to generate suggestion";
+    }
+    return content;
 
   } catch (error) {
     console.error("Error generating issue-specific suggestion:", error);
